@@ -15,9 +15,10 @@ function buildVantEntry() {
     'Waterfall'
   ];
   //获取 import 导入 模板信息列表
-  const importList = Components.map(name => `import ${uppercamelize(name)} from './packages/${name}/${name}';`);
+  const entryComponents = Components.filter(name => name !== 'Table-v4');
+  const importList = entryComponents.map(name => `import ${uppercamelize(name)} from './packages/${name}/${name}';`);
   //获取 export 导出 模板信息列表
-  const exportList = Components.map(name => `${uppercamelize(name)}`);
+  const exportList = entryComponents.map(name => `${uppercamelize(name)}`);
   //获取 install 挂载 模板信息列表
   const intallList = exportList.filter(name => !~uninstallComponents.indexOf(uppercamelize(name)));
 
