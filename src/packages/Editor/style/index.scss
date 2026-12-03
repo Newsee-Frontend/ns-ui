@@ -41,6 +41,21 @@
   z-index: 3000 !important;
 }
 
+.tox-tinymce-aux[data-ns-dialog-overlay] {
+  position: fixed !important;
+  z-index: 11 !important;
+}
+
+.tox-tinymce[data-ns-dialog-fullscreen] {
+  position: fixed !important;
+  top: var(--ns-editor-fullscreen-top) !important;
+  left: var(--ns-editor-fullscreen-left) !important;
+  width: var(--ns-editor-fullscreen-width) !important;
+  height: var(--ns-editor-fullscreen-height) !important;
+  margin: 0 !important;
+  z-index: 10 !important;
+}
+
 .tox .tox-tbtn--bespoke .tox-tbtn__select-label {
   width: 3em !important;
 }

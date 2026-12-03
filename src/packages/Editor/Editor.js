@@ -6,6 +6,7 @@ import toolbar from './toolbar';
 
 import config from './config/config';
 import { createMediaFilePicker, patchMediaUploadTab } from './media-upload-tab';
+import { bindEditorOverlay, cleanupEditorOverlay, snapshotSinks } from './overlay-scope'
 
 export default create({
   name: 'editor',
@@ -84,6 +85,7 @@ export default create({
     },
     createTinymce() {
       const _this = this;
+      const overlaySnapshot = snapshotSinks()
       window.tinymce.init({
         language: 'zh_CN',
         selector: `#${this.tinymceId}`,
@@ -185,6 +187,7 @@ export default create({
             }, 0)
           })
           patchMediaUploadTab(editor)
+          bindEditorOverlay(editor, overlaySnapshot)
         },
       });
     },
@@ -192,21 +195,27 @@ export default create({
 
 
     destroyTinymce() {
-      const editor = window.tinymce && window.tinymce.get(this.tinymceId);
-      if (!editor) return;
-      if (this.fullscreen) {
-        try {
-          editor.execCommand('mceFullScreen');
-        } catch (e) {}
-      }
+      const editorId = this.tinymceId
+      const editor = window.tinymce && window.tinymce.get(editorId)
       try {
-        editor.destroy();
-      } catch (e) {
+        if (!editor) return
+        if (this.fullscreen) {
+          try {
+            editor.execCommand('mceFullScreen')
+          } catch (e) {}
+        }
         try {
-          editor.remove();
-        } catch (err) {}
+          editor.destroy()
+        } catch (e) {
+          try {
+            editor.remove()
+          } catch (err) {}
+        }
+      } finally {
+        cleanupEditorOverlay(editorId, editor)
+        this.hasInit = false
+        this.fullscreen = false
       }
-      this.hasInit = false;
     },
 
     reinitTinymce() {

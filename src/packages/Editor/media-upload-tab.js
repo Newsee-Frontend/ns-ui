@@ -1,3 +1,5 @@
+import { getOverlayRoot } from './overlay-scope'
+
 const MEDIA_ACCEPT =
   '.mp4,.webm,.ogg,.ogv,.mp3,.wav,.m4a,.aac,.mov,.avi,.flv,.mkv,.wmv'
 
@@ -17,8 +19,9 @@ const showError = (editor, message) => {
   }
 }
 
-const blockDialog = message => {
-  const dialog = document.querySelector('.tox-dialog')
+const blockDialog = (editor, message) => {
+  const root = getOverlayRoot(editor)
+  const dialog = root && root.querySelector('.tox-dialog')
   if (!dialog) return () => {}
   const busy = document.createElement('div')
   busy.className = 'tox-dialog__busy-spinner'
@@ -51,7 +54,7 @@ const uploadMediaFile = (editor, file, uploadConfig, callback) => {
   formData.append('file', file)
   formData.append('filename', file.name || 'media')
 
-  const unblockDialog = blockDialog('上传中...')
+  const unblockDialog = blockDialog(editor, '上传中...')
   const xhr = new XMLHttpRequest()
   let completed = false
   const finish = () => {
